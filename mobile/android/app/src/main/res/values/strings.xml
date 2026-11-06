@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Artimets</string>
+    <string name="title_activity_main">Artimets</string>
+    <string name="package_name">tg.artimets.app</string>
+    <string name="custom_url_scheme">tg.artimets.app</string>
+</resources>

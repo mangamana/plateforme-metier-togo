@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px">
+  {% for label, value in stats %}
+  <div style="border:1px solid var(--hairline-color, #ddd);border-radius:8px;padding:8px 14px;min-width:120px">
+    <div style="font-size:1.4em;font-weight:700">{{ value }}</div>
+    <div style="color:var(--body-quiet-color, #666);font-size:.85em">{{ label }}</div>
+  </div>
+  {% endfor %}
+</div>
+{{ block.super }}
+{% endblock %}

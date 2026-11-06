@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Artimets — serveur injoignable</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #fbf8f1; color: #1f2a24; font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+      main { max-width: 22rem; }
+      h1 { color: #0b4a22; font-size: 1.4rem; }
+      p { line-height: 1.5; color: #5b655f; }
+      button { margin-top: 12px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: #0b5d2a; color: #fff; font-size: 1rem; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Serveur injoignable</h1>
+      <p>L'application ne peut pas joindre le serveur de test. Vérifiez que le téléphone est sur le même Wi-Fi que l'ordinateur, que l'ordinateur est allumé et que Docker est démarré.</p>
+      <button type="button" onclick="history.length > 1 ? history.back() : location.reload()">Réessayer</button>
+    </main>
+  </body>
+</html>

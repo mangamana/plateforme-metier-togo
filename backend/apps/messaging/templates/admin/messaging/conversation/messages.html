@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p style="padding:8px 12px;border:1px solid #e6b800;background:#fff8e1;color:#5c4400;border-radius:6px">
+  Contenu privé consulté dans le cadre d'un signalement. Cet accès est inscrit au journal d'audit.
+  N'utilisez ces informations que pour traiter le signalement.
+</p>
+<h2>Signalements</h2>
+<ul>
+  {% for report in reports %}
+  <li>{{ report.created_at|date:"d/m/Y H:i" }} — {{ report.reporter }} signale {{ report.reported }} :
+    {{ report.get_reason_display }} ({{ report.get_status_display }}){% if report.details %} — « {{ report.details }} »{% endif %}</li>
+  {% endfor %}
+</ul>
+<h2>Messages ({{ messages|length }})</h2>
+<table>
+  <thead><tr><th>Date</th><th>Auteur</th><th>Message</th></tr></thead>
+  <tbody>
+  {% for message in messages %}
+    <tr>
+      <td>{{ message.created_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ message.sender }}</td>
+      <td>{{ message.body|linebreaksbr }}{% for a in message.attachments.all %}<br><em>[Pièce jointe : {{ a.original_name }}]</em>{% endfor %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="3">Aucun message.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

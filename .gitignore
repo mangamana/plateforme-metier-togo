@@ -1,0 +1,57 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+backend/media/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Éditeurs et système
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Journaux
+*.log
+
+backend/private_media/
+
+# Application mobile (Capacitor)
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/capacitor-cordova-android-plugins/build/
+
+# Installations locales Python et caches (jamais versionnés)
+backend/.local/
+backend/.cache/
+# Fichier parasite créé par un chemin Windows mal interprété
+backend/C*Users*
+
+# Livrables binaires de l'application mobile (à régénérer avec la build)
+mobile.zip
+mobile/dist/
+*.apk
+*.aab
+*.keystore
+*.jks

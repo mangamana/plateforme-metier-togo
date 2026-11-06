@@ -1,0 +1,141 @@
+import type { ProfessionalProfile, PublicProfile } from '../types/profile'
+import { makeUser } from './authFixtures'
+
+export const professionalUser = makeUser({
+  roles: [
+    { code: 'CLIENT', name: 'Client', assignment_policy: 'SELF_SERVICE', granted_at: '2026-10-31T08:00:00Z' },
+    {
+      code: 'PROFESSIONAL',
+      name: 'Professionnel / artisan',
+      assignment_policy: 'SELF_SERVICE',
+      granted_at: '2026-10-31T08:00:00Z',
+    },
+  ],
+})
+
+const CRITERIA = [
+  ['presentation', 'Intitulé professionnel et description courte', 10],
+  ['biography', 'Présentation détaillée (50 caractères minimum)', 10],
+  ['photo', 'Photo de profil', 10],
+  ['main_profession', 'Métier principal', 15],
+  ['skills', 'Au moins une compétence', 15],
+  ['background', 'Au moins une expérience ou qualification', 10],
+  ['languages', 'Au moins une langue parlée', 5],
+  ['location', 'Localisation (au moins la région)', 10],
+  ['availability', 'Disponibilité renseignée', 5],
+  ['portfolio', 'Au moins une réalisation publique', 10],
+] as const
+
+export function makeProfile(overrides: Partial<ProfessionalProfile> = {}, done: string[] = []): ProfessionalProfile {
+  const criteria = CRITERIA.map(([key, label, weight]) => ({ key, label, weight, done: done.includes(key) }))
+  const percentage = criteria.filter((c) => c.done).reduce((sum, c) => sum + c.weight, 0)
+  return {
+    id: 'b8c1d7a0-0000-4000-8000-000000000001',
+    slug: 'ama-mensah',
+    public_name: 'Ama Mensah',
+    professional_title: '',
+    short_description: '',
+    biography: '',
+    years_of_experience: null,
+    profile_photo_url: null,
+    profile_photo_thumbnail_url: null,
+    cover_photo_url: null,
+    main_profession: null,
+    other_professions: [],
+    specialties: [],
+    phone_number_public: '',
+    email_public: '',
+    website: '',
+    region: null,
+    prefecture: null,
+    commune: null,
+    quarter: null,
+    locality_details: '',
+    address_details: '',
+    latitude: null,
+    longitude: null,
+    public_location_precision: 'COMMUNE',
+    public_location: '',
+    can_travel: true,
+    accepts_remote_work: false,
+    availability_status: 'AVAILABLE',
+    is_available: true,
+    availability_message: '',
+    availability_updated_at: null,
+    pricing_mode: 'ON_QUOTE',
+    indicative_min_price: null,
+    indicative_max_price: null,
+    currency: 'XOF',
+    profile_completion_percentage: percentage,
+    completion: { percentage, criteria },
+    visibility_status: 'DRAFT',
+    publication: {
+      status: 'DRAFT',
+      status_label: 'Brouillon',
+      published_at: null,
+      suspension_reason: '',
+      requirements: [
+        { key: 'role', label: 'Rôle « Professionnel » actif', done: true },
+        { key: 'phone_verified', label: 'Numéro de téléphone vérifié', done: true },
+        { key: 'professional_title', label: 'Intitulé professionnel', done: false },
+        { key: 'main_profession', label: 'Métier principal', done: false },
+      ],
+    },
+    counts: {
+      skills: 0,
+      experiences: 0,
+      qualifications: 0,
+      languages: 0,
+      service_areas: 0,
+      portfolio_total: 0,
+      portfolio_public: 0,
+    },
+    created_at: '2026-10-31T08:00:00Z',
+    updated_at: '2026-10-31T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export const publicProfile: PublicProfile = {
+  slug: 'ama-mensah',
+  public_name: 'Ama Mensah',
+  professional_title: 'Couturière — tenues de cérémonie',
+  short_description: 'Tenues sur mesure à Lomé.',
+  biography: 'Couturière depuis 12 ans.',
+  years_of_experience: 12,
+  profile_photo_url: null,
+  cover_photo_url: null,
+  main_profession: {
+    id: 1,
+    name: 'Couturier / Couturière',
+    slug: 'couturier-couturiere',
+    description: '',
+    synonyms: [],
+    category: { id: 1, name: 'Artisanat et textile', slug: 'artisanat-et-textile' },
+  },
+  other_professions: [],
+  specialties: ['Tenues traditionnelles'],
+  skills: [
+    { name: 'Coupe et patronage', level: 'EXPERT', level_label: 'Expert', years_of_practice: 10, description: '', is_primary: true },
+  ],
+  experiences: [],
+  qualifications: [
+    {
+      title: 'CAP couture',
+      issuing_organization: 'CRETFP',
+      issue_date: '2014-07-01',
+      expiry_date: null,
+      verification_status: 'DECLARED',
+      verification_status_label: 'Déclarée (non vérifiée)',
+    },
+  ],
+  languages: [{ name: 'Éwé', level_label: 'Langue maternelle' }],
+  location: { label: 'Golfe, Maritime', precision: 'PREFECTURE' },
+  service_areas: [],
+  availability: { status: 'AVAILABLE', label: 'Disponible', message: '', can_travel: true, accepts_remote_work: false },
+  pricing: { mode: 'FIXED', mode_label: 'Forfait', min: 5000, max: 25000, currency: 'XOF', is_indicative: true },
+  contacts: { phone: '', email: '', website: '' },
+  verifications: { phone_verified: true, verified_qualifications: 0 },
+  portfolio: [],
+  updated_at: '2026-10-31T08:00:00Z',
+}

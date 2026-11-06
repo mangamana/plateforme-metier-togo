@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+/*
+ * Identité visuelle provisoire — palette centralisée.
+ * Toutes les couleurs de l'interface passent par ces jetons :
+ * changer l'identité = modifier ce bloc uniquement.
+ */
+@theme {
+  /* Vert du logo Artimets (texte #064c1f) : couleur principale */
+  --color-primary-50: #eef8ef;
+  --color-primary-100: #d3eed8;
+  --color-primary-200: #a8dcb2;
+  --color-primary-300: #6fc283;
+  --color-primary-400: #34a350;
+  --color-primary-500: #0f8a2c;
+  --color-primary-600: #0a7424;
+  --color-primary-700: #086020;
+  --color-primary-800: #064c1f;
+  --color-primary-900: #053b18;
+  --color-primary-950: #02240e;
+
+  /* Orange du logo (#fe9b02) : couleur secondaire (fonds et accents ; en texte, utiliser 700 ou plus) */
+  --color-accent-50: #fff8ea;
+  --color-accent-100: #ffefd0;
+  --color-accent-200: #ffdc9e;
+  --color-accent-300: #ffc566;
+  --color-accent-400: #ffb02e;
+  --color-accent-500: #fe9b02;
+  --color-accent-600: #e07b00;
+  --color-accent-700: #b45f00;
+  --color-accent-800: #8a4800;
+
+  /* Blanc cassé : arrière-plans */
+  --color-sand-50: #faf7f0;
+  --color-sand-100: #f3eee2;
+  --color-sand-200: #e8e0ce;
+
+  /* Textes et séparateurs */
+  --color-ink: #1e2a24;
+  --color-muted: #5b665f;
+  --color-line: #e3ded2;
+
+  /* États (toujours accompagnés d'un texte ou d'une icône) */
+  --color-success: #1f7a45;
+  --color-danger: #b42318;
+  --color-warning: #a15c07;
+
+  /* Pile système : aucune police à télécharger (connexions limitées) */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-sand-50 font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+}
