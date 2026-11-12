@@ -20,6 +20,8 @@ import type {
   VerificationItem,
 } from '../../types/admin'
 
+export type AdminKind = 'trainings' | 'jobs' | 'missions' | 'marketplace' | 'housing' | 'domestic'
+
 const get = <R>(url: string, params?: Params) =>
   apiClient.get<R>(`/admin${url}`, { params: params ? cleanParams(params) : undefined }).then((r) => r.data)
 const post = <R>(url: string, body: object = {}) => apiClient.post<R>(`/admin${url}`, body).then((r) => r.data)
@@ -68,8 +70,8 @@ export const adminApi = {
   saveSettings: (payload: Partial<PlatformSettings> & { password?: string }) =>
     apiClient.put<PlatformSettings>('/admin/settings/', payload).then((r) => r.data),
 
-  content: (kind: 'trainings' | 'jobs' | 'missions' | 'marketplace', params: Params) => get<Page<AdminContent>>(`/${kind}/`, params),
-  contentAction: (kind: 'trainings' | 'jobs' | 'missions' | 'marketplace', id: string, action: string, reason = '') =>
+  content: (kind: AdminKind, params: Params) => get<Page<AdminContent>>(`/${kind}/`, params),
+  contentAction: (kind: AdminKind, id: string, action: string, reason = '') =>
     post<AdminContent>(`/${kind}/${id}/${action}/`, { reason }),
 
   plans: (params: Params) => get<Page<AdminPlan>>('/plans/', params),

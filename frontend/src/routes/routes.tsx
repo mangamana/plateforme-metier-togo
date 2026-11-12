@@ -122,6 +122,20 @@ export const routes: RouteObject[] = [
                         },
                       },
                       {
+                        path: 'housing',
+                        lazy: async () => {
+                          const { ContentPage } = await import('../modules/admin/pages/ContentPages')
+                          return { Component: () => <ContentPage kind="housing" title="Logements" subtitle="Suivez et suspendez les logements à louer ou à vendre." /> }
+                        },
+                      },
+                      {
+                        path: 'domestic',
+                        lazy: async () => {
+                          const { ContentPage } = await import('../modules/admin/pages/ContentPages')
+                          return { Component: () => <ContentPage kind="domestic" title="Aide à domicile" subtitle="Suivez et suspendez les fiches d’aide à domicile. Les numéros ne sont jamais affichés ici." /> }
+                        },
+                      },
+                      {
                         path: 'plans',
                         lazy: async () => ({ Component: (await import('../modules/admin/pages/BillingAdminPages')).PlansPage }),
                       },
@@ -359,8 +373,46 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({ Component: (await import('../modules/billing/pages/BillingPages')).TransactionsPage }),
               },
               { path: paths.billing, element: <Navigate to={paths.subscriptions} replace /> },
+              {
+                path: paths.housingNew,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/PropertyFormPage')).PropertyFormPage }),
+              },
+              {
+                path: paths.housingEdit,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/PropertyFormPage')).PropertyFormPage }),
+              },
+              {
+                path: paths.myProperties,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/MyHousingPages')).MyPropertiesPage }),
+              },
+              {
+                path: paths.myVisits,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/MyHousingPages')).MyVisitsPage }),
+              },
+              {
+                path: paths.myDomesticOffer,
+                lazy: async () => ({ Component: (await import('../modules/domestic/pages/MyDomesticOfferPage')).MyDomesticOfferPage }),
+              },
             ],
           },
+          { path: paths.help, lazy: async () => ({ Component: (await import('../pages/HelpPage')).HelpPage }) },
+          // Pages publiques des logements et de l'aide à domicile (phase 9).
+              {
+                path: paths.housing,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/HousingPage')).HousingPage }),
+              },
+              {
+                path: paths.housingDetail,
+                lazy: async () => ({ Component: (await import('../modules/housing/pages/PropertyDetailPage')).PropertyDetailPage }),
+              },
+              {
+                path: paths.domestic,
+                lazy: async () => ({ Component: (await import('../modules/domestic/pages/DomesticPages')).DomesticPage }),
+              },
+              {
+                path: paths.domesticDetail,
+                lazy: async () => ({ Component: (await import('../modules/domestic/pages/DomesticPages')).DomesticDetailPage }),
+              },
           // Pages publiques de la marketplace, de l'assistant et des abonnements (phase 8).
               {
                 path: paths.marketplace,

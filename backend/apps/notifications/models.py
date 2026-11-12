@@ -24,6 +24,7 @@ class NotificationType(models.TextChoices):
     VERIFICATION = "VERIFICATION", "Vérification"
     MARKETPLACE = "MARKETPLACE", "Marketplace"
     BILLING = "BILLING", "Abonnement"
+    HOUSING = "HOUSING", "Logement et aide à domicile"
 
 
 class Notification(models.Model):

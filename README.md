@@ -26,7 +26,7 @@ professionnels arrive dans les phases suivantes ; voir [docs/roadmap.md](docs/ro
 Documentation détaillée : [authentification](docs/authentication.md), [rôles et permissions](docs/roles-and-permissions.md),
 [sécurité](docs/security.md), [profils](docs/profiles.md), [métiers et compétences](docs/professions-and-skills.md),
 [portfolio](docs/portfolio.md), [localités](docs/locations.md), [médias](docs/media-storage.md),
-rapports de phase [2](docs/phase-2.md), [3](docs/phase-3.md), [4](docs/phase-4.md), [5](docs/phase-5.md), [6](docs/phase-6.md), [7](docs/phase-7.md) et [8](docs/phase-8.md).
+rapports de phase [2](docs/phase-2.md), [3](docs/phase-3.md), [4](docs/phase-4.md), [5](docs/phase-5.md), [6](docs/phase-6.md), [7](docs/phase-7.md), [8](docs/phase-8.md) et [9](docs/phase-9.md).
 
 ---
 

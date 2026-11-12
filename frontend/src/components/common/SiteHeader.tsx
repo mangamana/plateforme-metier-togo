@@ -8,19 +8,22 @@ import { cn } from '../../utils/cn'
 import { ButtonLink } from '../ui/Button'
 import { Container } from '../ui/Container'
 import { Logo } from './Logo'
+import { TextSizeButton } from './TextSize'
 
 const mainLinks = [
   { to: paths.home, label: 'Accueil', end: true },
-  { to: paths.explore, label: 'Explorer les métiers' },
-  { to: paths.trainings, label: 'Formations' },
-  { to: paths.jobs, label: 'Emplois' },
-  { to: paths.marketplace, label: 'Marketplace' },
-  { to: paths.assistant, label: 'Assistant' },
+  { to: paths.explore, label: 'Trouver un artisan' },
+  { to: paths.trainings, label: 'Apprendre' },
+  { to: paths.jobs, label: 'Chercher du travail' },
+  { to: paths.housing, label: 'Logements' },
+  { to: paths.domestic, label: 'Aide à domicile' },
+  { to: paths.marketplace, label: 'Matériel' },
+  { to: paths.help, label: 'Aide' },
 ]
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+    'rounded-lg px-3 py-2 text-base font-medium transition-colors',
     isActive ? 'bg-primary-50 text-primary-800' : 'text-muted hover:bg-sand-100 hover:text-ink',
   )
 }
@@ -31,7 +34,7 @@ function CounterLink({ to, label, count, children }: { to: string; label: string
     <Link
       to={to}
       aria-label={count > 0 ? `${label} (${count} non lu${count > 1 ? 's' : ''})` : label}
-      className="relative flex size-11 items-center justify-center rounded-xl text-primary-800 hover:bg-primary-50"
+      className="relative flex size-12 items-center justify-center rounded-xl text-primary-800 hover:bg-primary-50"
     >
       {children}
       {count > 0 && (
@@ -74,10 +77,10 @@ function AccountActions() {
   return (
     <>
       <NavLink to={paths.login} className={(state) => cn(navLinkClass(state), 'hidden sm:inline-flex')}>
-        Connexion
+        Se connecter
       </NavLink>
-      <ButtonLink to={paths.register} size="md">
-        S'inscrire
+      <ButtonLink to={paths.register} size="md" className="whitespace-nowrap">
+        Créer mon compte
       </ButtonLink>
     </>
   )
@@ -86,7 +89,7 @@ function AccountActions() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-sand-50/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
         <Logo />
 
         <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
@@ -98,6 +101,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <TextSizeButton />
           <AccountActions />
         </div>
       </Container>

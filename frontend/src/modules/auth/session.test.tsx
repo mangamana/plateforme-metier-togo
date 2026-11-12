@@ -26,7 +26,7 @@ describe('Session', () => {
     fakeApi({})
     renderApp('/')
     expect(requests.filter((r) => r.url !== '/public-settings/')).toHaveLength(0) // le bandeau public est indépendant du formulaire
-    expect(screen.getByRole('link', { name: "S'inscrire" })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Créer mon compte' })).toBeInTheDocument()
   })
 
   it('renvoie vers la connexion si la session ne peut pas être restaurée', async () => {
@@ -75,7 +75,7 @@ describe('Session', () => {
 
     expect(await screen.findByText('Votre session a expiré. Veuillez vous reconnecter.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/connexion')
-    expect(screen.getByRole('link', { name: "S'inscrire" })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Créer mon compte' })).toBeInTheDocument()
   })
 
   it('déconnecte l’utilisateur et révoque la session côté serveur', async () => {

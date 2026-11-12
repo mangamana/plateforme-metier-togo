@@ -13,6 +13,10 @@ from dataclasses import dataclass
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import NotFound, ValidationError
 
+from apps.domestic import services as domestic_services
+from apps.domestic.models import DomesticOffer
+from apps.housing import services as housing_services
+from apps.housing.models import Property
 from apps.jobs import services as job_services
 from apps.jobs.models import Opportunity
 from apps.marketplace import services as marketplace_services
@@ -83,6 +87,28 @@ TARGETS: dict[str, Target] = {
         {
             "hide": lambda o, a, r: marketplace_services.admin_suspend(o, a, r),
             "restore": lambda o, a, r: marketplace_services.admin_restore(o, a),
+        },
+    ),
+    "property": Target(
+        "property",
+        "Logement",
+        Property,
+        lambda o: o.title,
+        lambda o: o.get_status_display(),
+        {
+            "hide": lambda o, a, r: housing_services.admin_suspend(o, a, r),
+            "restore": lambda o, a, r: housing_services.admin_restore(o, a),
+        },
+    ),
+    "domestic_offer": Target(
+        "domestic_offer",
+        "Fiche d'aide à domicile",
+        DomesticOffer,
+        lambda o: o.display_name,
+        lambda o: o.get_status_display(),
+        {
+            "hide": lambda o, a, r: domestic_services.admin_suspend(o, a, r),
+            "restore": lambda o, a, r: domestic_services.admin_restore(o, a),
         },
     ),
     "service_request": Target(

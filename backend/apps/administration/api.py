@@ -27,6 +27,8 @@ from apps.accounts.services import roles as role_services
 from apps.accounts.tokens import revoke_all_tokens
 from apps.billing.models import Plan, Subscription, Transaction
 from apps.core.pagination import StandardPagination
+from apps.domestic.models import DomesticOffer
+from apps.housing.models import Property
 from apps.jobs import services as job_services
 from apps.jobs.models import Opportunity
 from apps.locations.models import Location
@@ -948,7 +950,11 @@ class ContentListView(AdminAPIView):
     )
     def get(self, request):
         params = request.query_params
-        if self.kind == "marketplace":
+        if self.kind == "domestic":
+            queryset = DomesticOffer.objects.select_related("owner")
+        elif self.kind == "housing":
+            queryset = Property.objects.select_related("owner")
+        elif self.kind == "marketplace":
             queryset = Listing.objects.select_related("owner")
         elif self.kind == "trainings":
             queryset = Training.objects.select_related("owner", "organization")
@@ -957,10 +963,18 @@ class ContentListView(AdminAPIView):
                 kind="JOB" if self.kind == "jobs" else "MISSION"
             )
         if text := (params.get("q") or "").strip():
-            queryset = queryset.filter(Q(title__unaccent__icontains=text) | Q(owner__phone_number__icontains=text))
+            if self.kind == "domestic":  # jamais de recherche par numéro de téléphone sur ces fiches
+                queryset = queryset.filter(display_name__unaccent__icontains=text)
+            else:
+                queryset = queryset.filter(Q(title__unaccent__icontains=text) | Q(owner__phone_number__icontains=text))
         if params.get("status"):
             queryset = queryset.filter(status=params["status"])
-        key = {"trainings": "training", "marketplace": "listing"}.get(self.kind, "opportunity")
+        key = {
+            "trainings": "training",
+            "marketplace": "listing",
+            "housing": "property",
+            "domestic": "domestic_offer",
+        }.get(self.kind, "opportunity")
         counts = reports.target_report_counts(key)
         return paginate(request, queryset.order_by("-created_at"), lambda page: [self.row(o, counts) for o in page])
 
@@ -970,13 +984,17 @@ class ContentListView(AdminAPIView):
             "jobs": f"/emplois/{obj.pk}",
             "missions": f"/missions/{obj.pk}",
             "marketplace": f"/marketplace/{obj.pk}",
+            "housing": f"/logements/{obj.pk}",
+            "domestic": f"/domestiques/{obj.pk}",
         }[self.kind]
         return {
             "id": str(obj.pk),
-            "title": obj.title,
+            "title": obj.display_name if self.kind == "domestic" else obj.title,
             "owner": {
                 "trainings": lambda: obj.provider_name,
                 "marketplace": lambda: name_of(obj.owner),
+                "housing": lambda: name_of(obj.owner),
+                "domestic": lambda: name_of(obj.owner),
             }.get(self.kind, lambda: job_services.poster_name(obj))(),
             "status": obj.status,
             "status_label": obj.get_status_display(),
@@ -995,7 +1013,12 @@ class ContentActionView(AdminAPIView):
         responses={200: inline_serializer("AdminContentDone", {"id": serializers.CharField()})},
     )
     def post(self, request, pk, action):
-        key = {"trainings": "training", "marketplace": "listing"}.get(self.kind, "opportunity")
+        key = {
+            "trainings": "training",
+            "marketplace": "listing",
+            "housing": "property",
+            "domestic": "domestic_offer",
+        }.get(self.kind, "opportunity")
         mapped = {"suspend": "hide", "restore": "restore"}.get(action)
         if mapped is None:
             raise ValidationError({"action": ["Action inconnue."]})

@@ -58,7 +58,7 @@ describe('Connexion', () => {
     const loginCall = requests.find((r) => r.url === '/auth/login/')
     expect(loginCall?.data).toEqual({ phone_number: '+22890123456', password: 'secret-123' })
     // L'en-tête reflète la session ; aucun jeton n'est écrit dans le stockage du navigateur.
-    expect(screen.getByRole('link', { name: /Mon espace/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Mon espace/ }).length).toBeGreaterThan(0)
     expect(JSON.stringify({ ...window.localStorage })).not.toContain('access-1')
   })
 

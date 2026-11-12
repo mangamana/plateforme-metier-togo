@@ -76,6 +76,17 @@ export const paths = {
   // Administration, vérification et modération (phase 7)
   admin: '/admin-dashboard',
   myVerifications: '/mes-verifications',
+  help: '/aide',
+  // Logements et aide à domicile (phase 9)
+  housing: '/logements',
+  housingNew: '/logements/nouveau',
+  housingDetail: '/logements/:id',
+  housingEdit: '/logements/:id/modifier',
+  myProperties: '/mes-logements',
+  myVisits: '/mes-visites',
+  domestic: '/domestiques',
+  domesticDetail: '/domestiques/:id',
+  myDomesticOffer: '/mes-offres-domestiques',
   // Marketplace, assistant, abonnements (phase 8)
   marketplace: '/marketplace',
   marketplaceNew: '/marketplace/nouvelle',

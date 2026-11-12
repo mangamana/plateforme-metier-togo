@@ -31,6 +31,9 @@ class Conversation(UUIDPrimaryKeyModel, TimeStampedModel):
     listing = models.ForeignKey(
         "marketplace.Listing", on_delete=models.CASCADE, null=True, blank=True, related_name="conversations"
     )
+    property = models.ForeignKey(
+        "housing.Property", on_delete=models.CASCADE, null=True, blank=True, related_name="conversations"
+    )
     proposal = models.ForeignKey(Proposal, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     participant_key = models.CharField(max_length=80, editable=False)
     last_message_at = models.DateTimeField(null=True, blank=True)
@@ -47,16 +50,23 @@ class Conversation(UUIDPrimaryKeyModel, TimeStampedModel):
             models.UniqueConstraint(
                 fields=["listing", "participant_key"], name="messaging_one_conversation_per_listing_pair"
             ),
+            models.UniqueConstraint(
+                fields=["property", "participant_key"], name="messaging_one_conversation_per_property_pair"
+            ),
             models.CheckConstraint(
-                condition=Q(request__isnull=False, job_application__isnull=True, listing__isnull=True)
-                | Q(request__isnull=True, job_application__isnull=False, listing__isnull=True)
-                | Q(request__isnull=True, job_application__isnull=True, listing__isnull=False),
+                condition=Q(
+                    request__isnull=False, job_application__isnull=True, listing__isnull=True, property__isnull=True
+                )
+                | Q(request__isnull=True, job_application__isnull=False, listing__isnull=True, property__isnull=True)
+                | Q(request__isnull=True, job_application__isnull=True, listing__isnull=False, property__isnull=True)
+                | Q(request__isnull=True, job_application__isnull=True, listing__isnull=True, property__isnull=False),
                 name="messaging_exactly_one_context",
             ),
         ]
 
     def __str__(self) -> str:
-        return f"Conversation {self.pk} — {self.request_id or self.job_application_id or self.listing_id}"
+        context = self.request_id or self.job_application_id or self.listing_id or self.property_id
+        return f"Conversation {self.pk} — {context}"
 
 
 class ConversationParticipant(models.Model):

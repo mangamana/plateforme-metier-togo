@@ -5,7 +5,7 @@ import { Container } from '../ui/Container'
 import { Logo, LogoFull } from './Logo'
 
 const currentYear = new Date().getFullYear()
-const footerLinkClass = 'text-sm text-primary-100 hover:text-white hover:underline'
+const footerLinkClass = 'text-base text-primary-100 hover:text-white hover:underline'
 
 export function SiteFooter() {
   const { email, phone } = brand.contact
@@ -32,6 +32,11 @@ export function SiteFooter() {
             <li>
               <Link to={{ pathname: paths.home, hash: '#presentation' }} className={footerLinkClass}>
                 Présentation
+              </Link>
+            </li>
+            <li>
+              <Link to={paths.help} className={footerLinkClass}>
+                Aide : comment ça marche ?
               </Link>
             </li>
             <li>

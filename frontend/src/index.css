@@ -53,6 +53,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Texte de base plus grand (18 px) : tout le site est en rem et suit ce réglage. */
+    font-size: 112.5%;
+  }
+  html[data-text-size='large'] {
+    font-size: 125%;
+  }
+  html[data-text-size='xlarge'] {
+    font-size: 140%;
   }
 
   @media (prefers-reduced-motion: reduce) {

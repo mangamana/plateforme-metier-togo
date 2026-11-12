@@ -3,22 +3,26 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/renderApp'
 
 describe("Page d'accueil", () => {
-  it('affiche le titre et le sous-titre principaux', () => {
+  it('demande simplement ce que l’on veut faire, avec de grandes tuiles', () => {
     renderApp('/')
-    expect(
-      screen.getByRole('heading', { level: 1, name: "Le savoir-faire togolais mérite d'être vu." }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Trouvez un professionnel, développez vos compétences et découvrez de nouvelles opportunités.'),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Bienvenue sur Artimets' })).toBeInTheDocument()
+    expect(screen.getByText('Que voulez-vous faire aujourd’hui ?')).toBeInTheDocument()
+    const links: Record<string, string> = {
+      'Trouver un artisan': '/explorer',
+      'Chercher du travail': '/emplois',
+      'Apprendre un métier': '/formations',
+      'Acheter, vendre ou louer': '/marketplace',
+    }
+    const tiles = within(screen.getByRole('region', { name: 'Bienvenue sur Artimets' }))
+    for (const [title, href] of Object.entries(links)) {
+      expect(tiles.getByRole('link', { name: new RegExp(title) })).toHaveAttribute('href', href)
+    }
   })
 
-  it("présente la recherche comme non encore disponible (pas de fausse recherche)", () => {
+  it('propose une aide en mots simples et le réglage de la taille du texte', () => {
     renderApp('/')
-    const search = screen.getByRole('search', { name: 'Rechercher un professionnel' })
-    expect(within(search).getByRole('button', { name: 'Rechercher' })).toBeDisabled()
-    expect(within(search).getByText(/pas encore disponible/)).toBeInTheDocument()
-    expect(within(search).getByPlaceholderText('Ville ou quartier')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Besoin d’aide/ })).toHaveAttribute('href', '/aide')
+    expect(screen.getByRole('button', { name: /Taille du texte/ })).toBeInTheDocument()
   })
 
   it('affiche les huit catégories clairement marquées comme démonstration', () => {
@@ -54,5 +58,14 @@ describe("Page d'accueil", () => {
     renderApp('/')
     expect(screen.getByText('Les coordonnées de contact seront publiées prochainement.')).toBeInTheDocument()
     expect(document.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull()
+  })
+})
+
+describe('Page d’aide', () => {
+  it('explique les étapes de base et répond aux questions fréquentes', async () => {
+    renderApp('/aide')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Comment ça marche ?' }, { timeout: 10_000 })).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(4)
+    expect(screen.getByText('Je n’arrive pas à lire : comment agrandir le texte ?')).toBeInTheDocument()
   })
 })

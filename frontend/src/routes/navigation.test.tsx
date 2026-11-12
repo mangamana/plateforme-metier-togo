@@ -14,13 +14,13 @@ describe('Navigation', () => {
     const { router } = renderApp('/')
     const mainNav = screen.getByRole('navigation', { name: 'Navigation principale' })
 
-    await user.click(within(mainNav).getByRole('link', { name: 'Formations' }))
+    await user.click(within(mainNav).getByRole('link', { name: 'Apprendre' }))
     // Page chargée à la demande : le catalogue est réel (plus de page « bientôt disponible »).
     expect(await screen.findByRole('heading', { level: 1, name: 'Formations' }, { timeout: 10_000 })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/formations')
     expect(screen.queryByText('Bientôt disponible')).not.toBeInTheDocument()
 
-    await user.click(within(mainNav).getByRole('link', { name: 'Explorer les métiers' }))
+    await user.click(within(mainNav).getByRole('link', { name: 'Trouver un artisan' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Explorer les métiers' })).toBeInTheDocument()
   })
 
@@ -30,7 +30,7 @@ describe('Navigation', () => {
     const labels = within(mobileNav)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(labels).toEqual(['Accueil', 'Explorer', 'Formation', 'Emploi', 'Profil'])
+    expect(labels).toEqual(['Accueil', 'Artisans', 'Apprendre', 'Travail', 'Mon espace'])
   })
 
   it("le pied de page mène à l'état du système", async () => {

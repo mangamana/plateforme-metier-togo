@@ -22,6 +22,8 @@ api_v1_patterns = [
     path("", include("apps.marketplace.urls")),
     path("", include("apps.billing.urls")),
     path("", include("apps.assistant.urls")),
+    path("", include("apps.housing.urls")),
+    path("", include("apps.domestic.urls")),
     path("", include("apps.administration.api_urls")),
 ]
 

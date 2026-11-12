@@ -10,7 +10,7 @@ import { Card } from '../../../components/ui/Card'
 import { Field, FormAlert, SelectInput, TextArea, TextInput } from '../../../components/ui/Form'
 import type { AdminReport, ModerationItem } from '../../../types/admin'
 import { errorMessage } from '../../../utils/errors'
-import { adminApi } from '../api'
+import { adminApi, type AdminKind } from '../api'
 import { PageHeader, ReasonDialog } from '../AdminKit'
 import { when } from '../when'
 
@@ -182,7 +182,7 @@ export function ReportsPage() {
 }
 
 /** Formations, offres d'emploi ou missions : consultation globale et suspension des contenus litigieux. */
-export function ContentPage({ kind, title, subtitle }: { kind: 'trainings' | 'jobs' | 'missions' | 'marketplace'; title: string; subtitle: string }) {
+export function ContentPage({ kind, title, subtitle }: { kind: AdminKind; title: string; subtitle: string }) {
   const queryClient = useQueryClient()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')

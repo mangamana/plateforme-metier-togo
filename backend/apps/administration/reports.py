@@ -12,6 +12,8 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.exceptions import Conflict
+from apps.domestic.models import DomesticOffer
+from apps.housing.models import Property
 from apps.jobs.models import Opportunity
 from apps.marketplace.models import Listing
 from apps.messaging.models import UserReport
@@ -45,6 +47,10 @@ def _visible_target(user, target_type: str, target_id: str):
             obj = OrganizationProfile.objects.filter(pk=target_id, is_active=True).first()
         elif target_type == "listing":
             obj = Listing.objects.filter(pk=target_id, status="PUBLISHED").first()
+        elif target_type == "property":
+            obj = Property.objects.filter(pk=target_id, status="PUBLISHED").first()
+        elif target_type == "domestic_offer":
+            obj = DomesticOffer.objects.filter(pk=target_id, status="PUBLISHED").first()
         elif target_type == "portfolio_item":
             obj = PortfolioItem.objects.filter(
                 pk=target_id, visibility_status="PUBLIC", profile__visibility_status="PUBLISHED"
@@ -60,7 +66,7 @@ def _visible_target(user, target_type: str, target_id: str):
 
 def submit(user, target_type: str, target_id: str, category: str, description: str = "") -> ContentReport:
     obj = _visible_target(user, target_type, str(target_id))
-    if target_type in ("opportunity", "listing") and obj.owner_id == user.pk:
+    if target_type in ("opportunity", "listing", "property", "domestic_offer") and obj.owner_id == user.pk:
         raise ValidationError({"target_id": ["Vous ne pouvez pas signaler votre propre contenu."]})
     priority = "HIGH" if category in HIGH_CATEGORIES else "NORMAL"
     try:

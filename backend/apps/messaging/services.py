@@ -241,12 +241,41 @@ def send_audio_message(conversation: Conversation, sender, upload) -> Message:
     return message
 
 
+def start_property_conversation(user, prop) -> tuple[Conversation, bool]:
+    """Conversation entre un visiteur intéressé et le propriétaire d'un logement publié."""
+    from apps.housing.models import Property
+
+    other = prop.owner
+    if other.pk == user.pk:
+        raise PermissionDenied("Vous ne pouvez pas vous écrire à vous-même.", code="own_property")
+    if prop.status != Property.Status.PUBLISHED:
+        raise NotFound("Logement introuvable.")
+    if is_blocked_between(user, other):
+        raise PermissionDenied(BLOCKED_MESSAGE, code="user_blocked")
+    key = participant_key(user, other)
+    existing = Conversation.objects.filter(property=prop, participant_key=key).first()
+    if existing:
+        return existing, False
+    try:
+        with transaction.atomic():
+            conversation = Conversation.objects.create(property=prop, participant_key=key)
+            ConversationParticipant.objects.bulk_create(
+                [
+                    ConversationParticipant(conversation=conversation, user=user),
+                    ConversationParticipant(conversation=conversation, user=other),
+                ]
+            )
+    except IntegrityError:
+        return Conversation.objects.get(property=prop, participant_key=key), False
+    return conversation, True
+
+
 def get_conversation(user, conversation_id) -> Conversation:
     """Conversation dont l'utilisateur est participant ; sinon 404 (pas de fuite d'existence)."""
     return get_object_or_404(
-        Conversation.objects.select_related("request", "job_application__opportunity", "listing").prefetch_related(
-            "participants__user"
-        ),
+        Conversation.objects.select_related(
+            "request", "job_application__opportunity", "listing", "property"
+        ).prefetch_related("participants__user"),
         pk=conversation_id,
         participants__user=user,
     )

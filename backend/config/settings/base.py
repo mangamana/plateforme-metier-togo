@@ -73,6 +73,8 @@ LOCAL_APPS = [
     "apps.marketplace",
     "apps.billing",
     "apps.assistant",
+    "apps.housing",
+    "apps.domestic",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -300,6 +302,7 @@ REST_FRAMEWORK = {
         "listing_create": env.str("THROTTLE_LISTING_CREATE_RATE", default="30/day"),
         "listing_reserve": env.str("THROTTLE_LISTING_RESERVE_RATE", default="40/day"),
         "ai_request": env.str("THROTTLE_AI_REQUEST_RATE", default="60/hour"),
+        "directory_read": env.str("THROTTLE_DIRECTORY_READ_RATE", default="300/hour"),
         "ai_search": env.str("THROTTLE_AI_SEARCH_RATE", default="120/hour"),
         "payment_start": env.str("THROTTLE_PAYMENT_START_RATE", default="30/hour"),
         "payment_webhook": env.str("THROTTLE_PAYMENT_WEBHOOK_RATE", default="600/hour"),
@@ -372,6 +375,9 @@ SPECTACULAR_SETTINGS = {
         "JobApplicationStatusEnum": "apps.jobs.models.JobApplication.Status",
         "InterviewStatusEnum": "apps.jobs.models.Interview.Status",
         "ListingStatusEnum": "apps.marketplace.models.Listing.Status",
+        "PropertyOfferEnum": "apps.housing.models.Property.Offer",
+        "DomesticStatusEnum": "apps.domestic.models.DomesticOffer.Status",
+        "PayPeriodEnum": "apps.domestic.models.DomesticOffer.PayPeriod",
         "ListingKindEnum": "apps.marketplace.models.Listing.Kind",
         "ReservationStatusEnum": "apps.marketplace.models.Reservation.Status",
         "TransactionStatusEnum": "apps.billing.models.Transaction.Status",

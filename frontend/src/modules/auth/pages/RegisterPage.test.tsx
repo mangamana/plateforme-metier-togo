@@ -30,7 +30,7 @@ describe('Inscription', () => {
     expect(screen.getByLabelText(/Adresse e-mail/)).toBeInTheDocument()
     expect(screen.getByLabelText('Indicatif pays')).toHaveValue('TG')
     expect(screen.getByRole('checkbox')).not.toBeChecked()
-    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/connexion')
+    expect(screen.getAllByRole('link', { name: 'Se connecter' })[0]).toHaveAttribute('href', '/connexion')
   })
 
   it('affiche des messages de validation compréhensibles', async () => {

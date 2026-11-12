@@ -77,11 +77,11 @@ export class ApiError extends Error {
 type ApiErrorBody = { code?: unknown; message?: unknown; fields?: unknown }
 
 const HTTP_MESSAGES: Record<number, string> = {
-  400: 'La requête contient des informations invalides.',
-  401: 'Vous devez être connecté pour effectuer cette action.',
-  403: "Vous n'avez pas l'autorisation d'effectuer cette action.",
-  404: 'La ressource demandée est introuvable.',
-  429: 'Trop de requêtes. Veuillez patienter avant de réessayer.',
+  400: 'Certaines informations ne sont pas correctes. Vérifiez et réessayez.',
+  401: 'Pour continuer, connectez-vous à votre compte.',
+  403: "Vous n'avez pas le droit de faire cela.",
+  404: "Cette page ou cette information n'existe pas.",
+  429: 'Vous allez trop vite. Attendez un moment, puis réessayez.',
   503: 'Le service est temporairement indisponible.',
 }
 
@@ -99,7 +99,7 @@ export function toApiError(error: unknown): ApiError {
     if (!response) {
       return new ApiError({
         kind: 'network',
-        message: 'Impossible de joindre le serveur. Vérifiez votre connexion Internet.',
+        message: 'Impossible de joindre le serveur. Vérifiez votre Wi-Fi ou vos données mobiles, puis réessayez.',
       })
     }
 

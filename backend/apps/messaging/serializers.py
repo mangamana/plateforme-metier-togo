@@ -68,6 +68,15 @@ class ConversationSerializer(serializers.ModelSerializer):
         return self.context["request"].user
 
     def get_request(self, obj) -> dict:
+        if obj.property_id:
+            return {
+                "kind": "property",
+                "id": str(obj.property_id),
+                "title": obj.property.title,
+                "status": obj.property.status,
+                "status_label": obj.property.get_status_display(),
+                "is_mine": obj.property.owner_id == self._user().pk,
+            }
         if obj.listing_id:
             return {
                 "kind": "listing",
