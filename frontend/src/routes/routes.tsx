@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { FeedLayout } from '../layouts/FeedLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { RootLayout } from '../layouts/RootLayout'
 import { GuestRoute, ProtectedRoute, RequireAccess } from '../modules/auth/RouteGuards'
@@ -45,9 +46,23 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     children: [
       {
+        // Le fil des réalisations est l'accueil : pleine hauteur, sans pied de page.
+        element: <FeedLayout />,
+        children: [
+          {
+            index: true,
+            lazy: async () => ({ Component: (await import('../modules/feed/pages/FeedPage')).FeedPage }),
+          },
+          {
+            path: paths.post,
+            lazy: async () => ({ Component: (await import('../modules/feed/pages/PostPage')).PostPage }),
+          },
+        ],
+      },
+      {
         element: <MainLayout />,
         children: [
-          { index: true, element: <HomePage /> },
+          { path: paths.services, element: <HomePage /> },
           // Pages réservées aux visiteurs non connectés
           {
             element: <GuestRoute />,
@@ -69,7 +84,22 @@ export const routes: RouteObject[] = [
                 path: paths.myVerifications,
                 lazy: async () => ({ Component: (await import('../modules/admin/pages/MyVerificationsPage')).MyVerificationsPage }),
               },
-              { path: paths.profile, element: <Navigate to={paths.dashboard} replace /> },
+              {
+                path: paths.profile,
+                lazy: async () => ({ Component: (await import('../modules/feed/pages/MyProfileRedirect')).MyProfileRedirect }),
+              },
+              {
+                path: paths.publish,
+                lazy: async () => ({ Component: (await import('../modules/feed/pages/PublishPage')).PublishPage }),
+              },
+              {
+                path: paths.myPosts,
+                lazy: async () => ({ Component: (await import('../modules/feed/pages/MyPostsPages')).MyPostsPage }),
+              },
+              {
+                path: paths.savedPosts,
+                lazy: async () => ({ Component: (await import('../modules/feed/pages/MyPostsPages')).SavedPostsPage }),
+              },
               {
                 element: <RequireAccess allow={(user) => user.is_platform_admin} />,
                 children: [
@@ -133,6 +163,13 @@ export const routes: RouteObject[] = [
                         lazy: async () => {
                           const { ContentPage } = await import('../modules/admin/pages/ContentPages')
                           return { Component: () => <ContentPage kind="domestic" title="Aide à domicile" subtitle="Suivez et suspendez les fiches d’aide à domicile. Les numéros ne sont jamais affichés ici." /> }
+                        },
+                      },
+                      {
+                        path: 'posts',
+                        lazy: async () => {
+                          const { ContentPage } = await import('../modules/admin/pages/ContentPages')
+                          return { Component: () => <ContentPage kind="posts" title="Publications du fil" subtitle="Suivez et masquez les réalisations publiées dans le fil." /> }
                         },
                       },
                       {

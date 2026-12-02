@@ -15,12 +15,16 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.domestic import services as domestic_services
 from apps.domestic.models import DomesticOffer
+from apps.feed import services as feed_services
+from apps.feed.models import PostComment
 from apps.housing import services as housing_services
 from apps.housing.models import Property
 from apps.jobs import services as job_services
 from apps.jobs.models import Opportunity
 from apps.marketplace import services as marketplace_services
 from apps.marketplace.models import Listing
+from apps.portfolios import services as portfolio_services
+from apps.portfolios.models import PortfolioItem
 from apps.profiles import services as profile_services
 from apps.profiles.models import ProfessionalProfile
 from apps.reviews import services as review_services
@@ -98,6 +102,28 @@ TARGETS: dict[str, Target] = {
         {
             "hide": lambda o, a, r: housing_services.admin_suspend(o, a, r),
             "restore": lambda o, a, r: housing_services.admin_restore(o, a),
+        },
+    ),
+    "portfolio_item": Target(
+        "portfolio_item",
+        "Publication du fil",
+        PortfolioItem,
+        lambda o: o.title,
+        lambda o: "Masquée" if o.suspended_by_admin else "Visible",
+        {
+            "hide": lambda o, a, r: portfolio_services.admin_suspend(o, a, r),
+            "restore": lambda o, a, r: portfolio_services.admin_restore(o, a),
+        },
+    ),
+    "post_comment": Target(
+        "post_comment",
+        "Commentaire",
+        PostComment,
+        lambda o: o.body[:80],
+        lambda o: "Masqué" if o.is_hidden else "Visible",
+        {
+            "hide": lambda o, a, r: feed_services.admin_hide_comment(o, a, r),
+            "restore": lambda o, a, r: feed_services.admin_restore_comment(o, a),
         },
     ),
     "domestic_offer": Target(

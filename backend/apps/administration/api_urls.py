@@ -61,6 +61,8 @@ admin_patterns = [
     path("housing/<uuid:pk>/<str:action>/", api.ContentActionView.as_view(kind="housing"), name="housing-action"),
     path("domestic/", api.ContentListView.as_view(kind="domestic"), name="domestic"),
     path("domestic/<uuid:pk>/<str:action>/", api.ContentActionView.as_view(kind="domestic"), name="domestic-action"),
+    path("posts/", api.ContentListView.as_view(kind="posts"), name="posts"),
+    path("posts/<uuid:pk>/<str:action>/", api.ContentActionView.as_view(kind="posts"), name="posts-action"),
     path("plans/", api.PlanListView.as_view(), name="plans"),
     path("plans/<int:pk>/", api.PlanDetailView.as_view(), name="plan"),
     path("transactions/", api.TransactionAdminListView.as_view(), name="transactions"),

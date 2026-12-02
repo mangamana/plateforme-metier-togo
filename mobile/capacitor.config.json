@@ -1,9 +1,9 @@
-﻿{
+{
   "appId": "tg.artimets.app",
   "appName": "Artimets",
   "webDir": "www",
   "server": {
-    "url": "http://192.168.1.66:5173",
+    "url": "http://10.241.94.143:5173",
     "cleartext": true,
     "errorPath": "error.html"
   },

@@ -12,6 +12,7 @@ import { professionalApi } from '../api'
 import { Card } from '../../../components/ui/Card'
 import { ReviewsSection } from '../../services/components/ReviewsSection'
 import { ProfileView } from '../components/ProfileView'
+import { ArtistSpace } from '../../feed/components/ArtistSpace'
 
 const REASONS = [
   { value: 'FAKE_PROFILE', label: 'Faux profil ou usurpation' },
@@ -117,12 +118,20 @@ export function PublicProfilePage() {
     )
 
   return (
-    <Container className="py-8">
-      <ProfileView profile={profile.data} actions={actions} />
-      <Card className="mx-auto mt-6 max-w-3xl space-y-3">
-        <h2 className="text-lg font-semibold text-primary-900">Avis des clients</h2>
-        <ReviewsSection slug={slug} />
-      </Card>
+    <Container className="max-w-3xl py-4">
+      <ArtistSpace
+        slug={slug}
+        name={profile.data.public_name}
+        info={
+          <>
+            <ProfileView profile={profile.data} actions={actions} titleAs="h2" />
+            <Card className="mt-6 space-y-3">
+              <h2 className="text-lg font-semibold text-primary-900">Avis des clients</h2>
+              <ReviewsSection slug={slug} />
+            </Card>
+          </>
+        }
+      />
     </Container>
   )
 }

@@ -51,7 +51,15 @@ function Section({ title, icon, children }: { title: string; icon: ReactNode; ch
  * Affichage d'un profil tel que le public le voit (page publique et prévisualisation).
  * Seules les vérifications réellement effectuées sont présentées comme telles.
  */
-export function ProfileView({ profile, actions }: { profile: PublicProfile; actions?: ReactNode }) {
+export function ProfileView({
+  profile,
+  actions,
+  titleAs: Title = 'h1',
+}: {
+  profile: PublicProfile
+  actions?: ReactNode
+  titleAs?: 'h1' | 'h2'
+}) {
   const price = formatPriceRange(profile.pricing.min, profile.pricing.max)
   const hasContacts = Boolean(profile.contacts.phone || profile.contacts.email || profile.contacts.website)
 
@@ -72,7 +80,7 @@ export function ProfileView({ profile, actions }: { profile: PublicProfile; acti
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold text-primary-900">{profile.public_name}</h1>
+            <Title className="text-2xl font-bold text-primary-900">{profile.public_name}</Title>
             <p className="font-medium text-ink">{profile.professional_title || profile.main_profession?.name}</p>
             {profile.location.label && (
               <p className="mt-1 flex items-center gap-1 text-sm text-muted">

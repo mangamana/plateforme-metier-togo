@@ -229,6 +229,7 @@ describe('Profil public', () => {
     fakeApi({ 'GET /profiles/ama-mensah/': { status: 200, data: publicProfile } })
     renderApp('/professionnels/ama-mensah')
     expect(await screen.findByRole('heading', { level: 1, name: 'Ama Mensah' }, LAZY)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Infos et avis' }))
     expect(screen.getByText('Téléphone vérifié')).toBeInTheDocument()
     expect(screen.getByText('Déclarée (non vérifiée)')).toBeInTheDocument()
     // Localisation approximative (en-tête, et zone d'intervention par défaut).

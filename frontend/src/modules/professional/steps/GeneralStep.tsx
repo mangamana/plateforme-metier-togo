@@ -18,6 +18,7 @@ const schema = z.object({
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 70), 'Nombre d’années entre 0 et 70.'),
   phone_number_public: z.string().trim().max(20),
+  whatsapp_number: z.string().trim().max(20),
   email_public: z
     .string()
     .trim()
@@ -45,6 +46,7 @@ export function GeneralStep({ profile, onSaved }: { profile: ProfessionalProfile
       biography: profile.biography,
       years_of_experience: profile.years_of_experience?.toString() ?? '',
       phone_number_public: profile.phone_number_public,
+      whatsapp_number: profile.whatsapp_number ?? '',
       email_public: profile.email_public,
       website: profile.website,
     },
@@ -110,6 +112,16 @@ export function GeneralStep({ profile, onSaved }: { profile: ProfessionalProfile
           <Field label="Téléphone public" optional error={errors.phone_number_public?.message}>
             {({ inputId, invalid }) => (
               <TextInput {...register('phone_number_public')} id={inputId} type="tel" placeholder="Ex. 90 12 34 56" aria-invalid={invalid} />
+            )}
+          </Field>
+          <Field
+            label="Numéro WhatsApp"
+            optional
+            hint="Visible par tout le monde sur votre profil : les clients vous écrivent directement."
+            error={errors.whatsapp_number?.message}
+          >
+            {({ inputId, describedBy, invalid }) => (
+              <TextInput {...register('whatsapp_number')} id={inputId} type="tel" placeholder="Ex. 90 12 34 56" aria-describedby={describedBy} aria-invalid={invalid} />
             )}
           </Field>
           <Field label="E-mail public" optional error={errors.email_public?.message}>

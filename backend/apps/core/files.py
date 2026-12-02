@@ -53,6 +53,58 @@ def detect_format(head: bytes) -> str | None:
     return None
 
 
+def mp4_duration_seconds(file) -> float | None:
+    """
+    Durée d'une vidéo MP4 lue dans son en-tête (boîte « mvhd » de « moov »), sans décoder la vidéo.
+    Retourne None si l'en-tête est illisible ou indique une durée nulle (par exemple un MP4 fragmenté).
+    """
+    try:
+        file.seek(0, 2)
+        end = file.tell()
+        position = 0
+        while position + 8 <= end:
+            file.seek(position)
+            header = file.read(8)
+            size, box = int.from_bytes(header[:4], "big"), header[4:8]
+            header_size = 8
+            if size == 1:
+                size, header_size = int.from_bytes(file.read(8), "big"), 16
+            elif size == 0:
+                size = end - position
+            if size < header_size:
+                return None
+            if box == b"moov":
+                return _duration_from_moov(file, position + header_size, position + size)
+            position += size
+    except (OSError, ValueError):
+        return None
+    finally:
+        file.seek(0)
+    return None
+
+
+def _duration_from_moov(file, start: int, stop: int) -> float | None:
+    position = start
+    while position + 8 <= stop:
+        file.seek(position)
+        header = file.read(8)
+        size, box = int.from_bytes(header[:4], "big"), header[4:8]
+        if size < 8:
+            return None
+        if box == b"mvhd":
+            body = file.read(32)
+            version = body[0]
+            if version == 1:
+                timescale = int.from_bytes(body[20:24], "big")
+                duration = int.from_bytes(body[24:32], "big")
+            else:
+                timescale = int.from_bytes(body[12:16], "big")
+                duration = int.from_bytes(body[16:20], "big")
+            return duration / timescale if timescale and duration else None
+        position += size
+    return None
+
+
 @dataclass(frozen=True)
 class CheckedUpload:
     file: object

@@ -57,6 +57,7 @@ export type ProfessionalProfile = {
   other_professions: { id: Id; name: string }[]
   specialties: { id: Id; name: string; profession_id: Id }[]
   phone_number_public: string
+  whatsapp_number: string
   email_public: string
   website: string
   region: LocationSummary

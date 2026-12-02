@@ -20,6 +20,18 @@ def private_storage():
     return storages["private"]
 
 
+def _exactly_one_context(fields: tuple[str, ...]) -> Q:
+    """Condition « une seule des clés de contexte est renseignée »."""
+    condition = Q()
+    for chosen in fields:
+        combination = Q(**{f"{chosen}__isnull": False})
+        for other in fields:
+            if other != chosen:
+                combination &= Q(**{f"{other}__isnull": True})
+        condition |= combination
+    return condition
+
+
 class Conversation(UUIDPrimaryKeyModel, TimeStampedModel):
     # Une conversation est liée soit à une demande de services, soit à une candidature (phase 6).
     request = models.ForeignKey(
@@ -33,6 +45,9 @@ class Conversation(UUIDPrimaryKeyModel, TimeStampedModel):
     )
     property = models.ForeignKey(
         "housing.Property", on_delete=models.CASCADE, null=True, blank=True, related_name="conversations"
+    )
+    post = models.ForeignKey(
+        "portfolios.PortfolioItem", on_delete=models.CASCADE, null=True, blank=True, related_name="conversations"
     )
     proposal = models.ForeignKey(Proposal, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     participant_key = models.CharField(max_length=80, editable=False)
@@ -53,19 +68,17 @@ class Conversation(UUIDPrimaryKeyModel, TimeStampedModel):
             models.UniqueConstraint(
                 fields=["property", "participant_key"], name="messaging_one_conversation_per_property_pair"
             ),
+            models.UniqueConstraint(
+                fields=["post", "participant_key"], name="messaging_one_conversation_per_post_pair"
+            ),
             models.CheckConstraint(
-                condition=Q(
-                    request__isnull=False, job_application__isnull=True, listing__isnull=True, property__isnull=True
-                )
-                | Q(request__isnull=True, job_application__isnull=False, listing__isnull=True, property__isnull=True)
-                | Q(request__isnull=True, job_application__isnull=True, listing__isnull=False, property__isnull=True)
-                | Q(request__isnull=True, job_application__isnull=True, listing__isnull=True, property__isnull=False),
+                condition=_exactly_one_context(("request", "job_application", "listing", "property", "post")),
                 name="messaging_exactly_one_context",
             ),
         ]
 
     def __str__(self) -> str:
-        context = self.request_id or self.job_application_id or self.listing_id or self.property_id
+        context = self.request_id or self.job_application_id or self.listing_id or self.property_id or self.post_id
         return f"Conversation {self.pk} — {context}"
 
 

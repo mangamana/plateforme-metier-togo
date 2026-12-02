@@ -35,6 +35,7 @@ from apps.locations.models import Location
 from apps.marketplace.models import Listing
 from apps.organizations import services as organization_services
 from apps.organizations.models import OrganizationProfile
+from apps.portfolios.models import PortfolioItem
 from apps.professions.models import Profession, ProfessionCategory, ProfessionSpecialty, Skill
 from apps.services.exceptions import InvalidTransition
 from apps.training.models import Training
@@ -950,7 +951,9 @@ class ContentListView(AdminAPIView):
     )
     def get(self, request):
         params = request.query_params
-        if self.kind == "domestic":
+        if self.kind == "posts":
+            queryset = PortfolioItem.objects.select_related("profile__user")
+        elif self.kind == "domestic":
             queryset = DomesticOffer.objects.select_related("owner")
         elif self.kind == "housing":
             queryset = Property.objects.select_related("owner")
@@ -966,14 +969,20 @@ class ContentListView(AdminAPIView):
             if self.kind == "domestic":  # jamais de recherche par numéro de téléphone sur ces fiches
                 queryset = queryset.filter(display_name__unaccent__icontains=text)
             else:
-                queryset = queryset.filter(Q(title__unaccent__icontains=text) | Q(owner__phone_number__icontains=text))
-        if params.get("status"):
+                owner_lookup = "profile__user__phone_number" if self.kind == "posts" else "owner__phone_number"
+                queryset = queryset.filter(
+                    Q(title__unaccent__icontains=text) | Q(**{f"{owner_lookup}__icontains": text})
+                )
+        if params.get("status") and self.kind == "posts":
+            queryset = queryset.filter(suspended_by_admin=params["status"] == "SUSPENDED")
+        elif params.get("status"):
             queryset = queryset.filter(status=params["status"])
         key = {
             "trainings": "training",
             "marketplace": "listing",
             "housing": "property",
             "domestic": "domestic_offer",
+            "posts": "portfolio_item",
         }.get(self.kind, "opportunity")
         counts = reports.target_report_counts(key)
         return paginate(request, queryset.order_by("-created_at"), lambda page: [self.row(o, counts) for o in page])
@@ -986,7 +995,20 @@ class ContentListView(AdminAPIView):
             "marketplace": f"/marketplace/{obj.pk}",
             "housing": f"/logements/{obj.pk}",
             "domestic": f"/domestiques/{obj.pk}",
+            "posts": f"/publications/{obj.pk}",
         }[self.kind]
+        if self.kind == "posts":
+            return {
+                "id": str(obj.pk),
+                "title": obj.title,
+                "owner": obj.profile.public_name,
+                "status": "SUSPENDED" if obj.suspended_by_admin else "PUBLISHED",
+                "status_label": "Masquée" if obj.suspended_by_admin else "Visible",
+                "created_at": obj.created_at,
+                "reports": counts.get(str(obj.pk), 0),
+                "suspended_by_admin": obj.suspended_by_admin,
+                "detail_path": path,
+            }
         return {
             "id": str(obj.pk),
             "title": obj.display_name if self.kind == "domestic" else obj.title,
@@ -1018,6 +1040,7 @@ class ContentActionView(AdminAPIView):
             "marketplace": "listing",
             "housing": "property",
             "domestic": "domestic_offer",
+            "posts": "portfolio_item",
         }.get(self.kind, "opportunity")
         mapped = {"suspend": "hide", "restore": "restore"}.get(action)
         if mapped is None:
@@ -1025,7 +1048,8 @@ class ContentActionView(AdminAPIView):
         reason = str(request.data.get("reason", "")).strip()
         obj = moderation.run_action(key, pk, mapped, request.user, reason)
         record(f"{key}.{action}", target=obj, actor=request.user, reason=reason, ip=client_ip(request))
-        return Response({"id": str(obj.pk), "status": obj.status})
+        status_value = ("SUSPENDED" if obj.suspended_by_admin else "PUBLISHED") if self.kind == "posts" else obj.status
+        return Response({"id": str(obj.pk), "status": status_value})
 
 
 # --------------------------------------------------------------------------

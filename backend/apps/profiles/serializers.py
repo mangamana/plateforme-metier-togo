@@ -232,6 +232,7 @@ class ProfessionalProfileSerializer(serializers.ModelSerializer):
             "other_professions",
             "specialties",
             "phone_number_public",
+            "whatsapp_number",
             "email_public",
             "website",
             "region",
@@ -351,6 +352,7 @@ class ProfessionalProfileUpdateSerializer(serializers.ModelSerializer):
         allowed_types={LocationType.QUARTER, LocationType.VILLAGE, LocationType.CANTON, LocationType.DISTRICT}
     )
     phone_number_public = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    whatsapp_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
 
     class Meta:
         model = ProfessionalProfile
@@ -363,6 +365,7 @@ class ProfessionalProfileUpdateSerializer(serializers.ModelSerializer):
             "other_professions",
             "specialties",
             "phone_number_public",
+            "whatsapp_number",
             "email_public",
             "website",
             "region",
@@ -390,6 +393,9 @@ class ProfessionalProfileUpdateSerializer(serializers.ModelSerializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages) from exc
         return value
+
+    def validate_whatsapp_number(self, value):
+        return self.validate_phone_number_public(value)
 
     def validate(self, attrs):
         current = self.instance
@@ -652,7 +658,9 @@ class PublicProfileSerializer(serializers.ModelSerializer):
         from apps.portfolios.models import PortfolioItem
         from apps.portfolios.serializers import PortfolioItemSerializer
 
-        items = obj.portfolio_items.filter(visibility_status=PortfolioItem.Visibility.PUBLIC).prefetch_related("media")
+        items = obj.portfolio_items.filter(
+            visibility_status=PortfolioItem.Visibility.PUBLIC, suspended_by_admin=False
+        ).prefetch_related("media")
         return PortfolioItemSerializer(items, many=True, context=self.context).data
 
 

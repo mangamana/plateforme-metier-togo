@@ -1,6 +1,12 @@
 /** Chemins de l'application : une seule source pour les liens et le routeur. */
 export const paths = {
   home: '/',
+  services: '/services',
+  // Fil de réalisations (phase 10)
+  publish: '/publier',
+  myPosts: '/mes-publications',
+  savedPosts: '/enregistrees',
+  post: '/publications/:id',
   explore: '/explorer',
   trainings: '/formations',
   jobs: '/emplois',

@@ -6,8 +6,12 @@ from django.conf import settings
 from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.administration.services import record
 from apps.core import files
+from apps.notifications.models import NotificationType
+from apps.notifications.services import notify
 from apps.profiles.completion import refresh_completion
+from apps.services.exceptions import InvalidTransition
 
 from .models import PortfolioItem, PortfolioMedia
 
@@ -109,3 +113,30 @@ def reorder(profile, ordered_ids: list) -> None:
     with transaction.atomic():
         for position, item_id in enumerate(ordered_ids):
             PortfolioItem.objects.filter(pk=item_id, profile=profile).update(sort_order=position)
+
+
+# --------------------------------------------------------------------------
+# Modération (publications du fil)
+# --------------------------------------------------------------------------
+def admin_suspend(item: PortfolioItem, admin, note: str = "") -> PortfolioItem:
+    item.suspended_by_admin = True
+    item.status_note = (note or "Masquée par l'administration.")[:255]
+    item.save(update_fields=["suspended_by_admin", "status_note", "updated_at"])
+    record("portfolio_item.suspended_by_admin", target=item, actor=admin, note=note)
+    notify(
+        item.profile.user,
+        NotificationType.FEED,
+        "Publication masquée",
+        item.status_note,
+        "/espace-professionnel/portfolio",
+    )
+    return item
+
+
+def admin_restore(item: PortfolioItem, admin) -> PortfolioItem:
+    if not item.suspended_by_admin:
+        raise InvalidTransition("Cette publication n'est pas masquée par la modération.")
+    item.suspended_by_admin, item.status_note = False, ""
+    item.save(update_fields=["suspended_by_admin", "status_note", "updated_at"])
+    record("portfolio_item.restored_by_admin", target=item, actor=admin)
+    return item

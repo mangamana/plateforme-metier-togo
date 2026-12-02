@@ -11,7 +11,7 @@ describe('Navigation', () => {
       '/trainings/categories/': { status: 200, data: [] },
     })
     const user = userEvent.setup()
-    const { router } = renderApp('/')
+    const { router } = renderApp('/services')
     const mainNav = screen.getByRole('navigation', { name: 'Navigation principale' })
 
     await user.click(within(mainNav).getByRole('link', { name: 'Apprendre' }))
@@ -25,18 +25,18 @@ describe('Navigation', () => {
   })
 
   it('la navigation mobile comporte les cinq entrées prévues', () => {
-    renderApp('/')
+    renderApp('/services')
     const mobileNav = screen.getByRole('navigation', { name: 'Navigation mobile' })
     const labels = within(mobileNav)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(labels).toEqual(['Accueil', 'Artisans', 'Apprendre', 'Travail', 'Mon espace'])
+    expect(labels).toEqual(['Accueil', 'Services', 'Publier', 'Messages', 'Profil'])
   })
 
   it("le pied de page mène à l'état du système", async () => {
     fakeApi({ '/health/': healthyBackend, '/health/db/': healthyDatabase })
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/services')
     await user.click(screen.getByRole('link', { name: 'État du système' }))
     // Page chargée à la demande : le premier import peut dépasser le délai par défaut d'une seconde.
     expect(
@@ -45,7 +45,7 @@ describe('Navigation', () => {
   })
 
   it('aucun lien interne ne mène à une page 404', () => {
-    renderApp('/')
+    renderApp('/services')
     const internalLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]'))
     expect(internalLinks.length).toBeGreaterThan(5)
     for (const link of internalLinks) {

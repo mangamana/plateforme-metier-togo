@@ -75,6 +75,7 @@ LOCAL_APPS = [
     "apps.assistant",
     "apps.housing",
     "apps.domestic",
+    "apps.feed",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -236,6 +237,8 @@ PAYMENT_WEBHOOK_SECRET = env.str("PAYMENT_WEBHOOK_SECRET", default="")
 # (donnée personnelle : à n'activer qu'avec une base légale et une durée de conservation définies).
 AUDIT_STORE_IP = env.bool("AUDIT_STORE_IP", default=False)
 
+FEED_MAX_VIDEO_SECONDS = env.int("FEED_MAX_VIDEO_SECONDS", default=60)
+FEED_MAX_PHOTOS_PER_POST = env.int("FEED_MAX_PHOTOS_PER_POST", default=6)
 PORTFOLIO_VIDEO_ENABLED = env.bool("PORTFOLIO_VIDEO_ENABLED", default=True)
 PORTFOLIO_MAX_ITEMS = env.int("PORTFOLIO_MAX_ITEMS", default=50)
 PORTFOLIO_MAX_MEDIA_PER_ITEM = env.int("PORTFOLIO_MAX_MEDIA_PER_ITEM", default=10)
@@ -302,6 +305,8 @@ REST_FRAMEWORK = {
         "listing_create": env.str("THROTTLE_LISTING_CREATE_RATE", default="30/day"),
         "listing_reserve": env.str("THROTTLE_LISTING_RESERVE_RATE", default="40/day"),
         "ai_request": env.str("THROTTLE_AI_REQUEST_RATE", default="60/hour"),
+        "comment_create": env.str("THROTTLE_COMMENT_RATE", default="120/hour"),
+        "post_create": env.str("THROTTLE_POST_CREATE_RATE", default="30/day"),
         "directory_read": env.str("THROTTLE_DIRECTORY_READ_RATE", default="300/hour"),
         "ai_search": env.str("THROTTLE_AI_SEARCH_RATE", default="120/hour"),
         "payment_start": env.str("THROTTLE_PAYMENT_START_RATE", default="30/hour"),

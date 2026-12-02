@@ -26,6 +26,8 @@ class PortfolioItem(UUIDPrimaryKeyModel, TimeStampedModel):
         "visibilité", max_length=8, choices=Visibility.choices, default=Visibility.PUBLIC
     )
     sort_order = models.PositiveIntegerField("ordre", default=0)
+    suspended_by_admin = models.BooleanField("masquée par la modération", default=False)
+    status_note = models.CharField("motif de modération", max_length=255, blank=True)
     cover = models.ForeignKey(
         "PortfolioMedia",
         on_delete=models.SET_NULL,

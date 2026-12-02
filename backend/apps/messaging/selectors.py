@@ -35,7 +35,7 @@ def conversations_for(user):
     )
     return (
         Conversation.objects.filter(participants__user=user)
-        .select_related("request", "job_application__opportunity", "listing", "property")
+        .select_related("request", "job_application__opportunity", "listing", "property", "post__profile")
         .prefetch_related("participants__user__professional_profile")
         .annotate(unread_count=Coalesce(Subquery(unread, output_field=IntegerField()), 0))
         .order_by(F("last_message_at").desc(nulls_last=True), "-created_at")

@@ -1,25 +1,28 @@
-import { Briefcase, Compass, GraduationCap, House, UserRound } from 'lucide-react'
+import { CirclePlus, House, LayoutGrid, MessageSquare, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths } from '../../routes/paths'
 import { cn } from '../../utils/cn'
 
-/** Navigation mobile à cinq entrées (cahier des charges § 10.1). */
+/** Navigation mobile à cinq entrées : le fil, tous les services, publier, les messages et mon espace. */
 const items = [
   { to: paths.home, label: 'Accueil', icon: House, end: true },
-  { to: paths.explore, label: 'Artisans', icon: Compass },
-  { to: paths.trainings, label: 'Apprendre', icon: GraduationCap },
-  { to: paths.jobs, label: 'Travail', icon: Briefcase },
+  { to: paths.services, label: 'Services', icon: LayoutGrid },
+  { to: paths.publish, label: 'Publier', icon: CirclePlus },
+  { to: paths.conversations, label: 'Messages', icon: MessageSquare },
   // « Mon espace » mène à l'espace personnel (connexion demandée si nécessaire).
-  { to: paths.dashboard, label: 'Mon espace', icon: UserRound },
+  { to: paths.profile, label: 'Profil', icon: UserRound },
 ]
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ dark = false }: { dark?: boolean }) {
   return (
     <nav
       aria-label="Navigation mobile"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]',
+        dark ? 'border-white/15 bg-black' : 'border-line bg-white lg:hidden',
+      )}
     >
-      <ul className="grid grid-cols-5">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items.map(({ to, label, icon: Icon, end }) => (
           <li key={to}>
             <NavLink
@@ -28,7 +31,7 @@ export function MobileBottomNav() {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold',
-                  isActive ? 'text-primary-700' : 'text-muted',
+                  dark ? (isActive ? 'text-white' : 'text-white/65') : isActive ? 'text-primary-700' : 'text-muted',
                 )
               }
             >

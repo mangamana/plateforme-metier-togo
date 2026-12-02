@@ -1,5 +1,5 @@
 import {
-  BadgeCheck, BookOpen, Briefcase, Building2, ClipboardList, CreditCard, Flag, Gauge, HandHeart, History, House, Layers, Menu, Package, Receipt,
+  BadgeCheck, BookOpen, Clapperboard, Briefcase, Building2, ClipboardList, CreditCard, Flag, Gauge, HandHeart, History, House, Layers, Menu, Package, Receipt,
   Settings, ShieldCheck, Siren, Tags, Users, X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -25,6 +25,7 @@ const NAV = [
   { to: '/admin-dashboard/marketplace', label: 'Marketplace', icon: Package },
   { to: '/admin-dashboard/housing', label: 'Logements', icon: House },
   { to: '/admin-dashboard/domestic', label: 'Aide à domicile', icon: HandHeart },
+  { to: '/admin-dashboard/posts', label: 'Publications du fil', icon: Clapperboard },
   { to: '/admin-dashboard/plans', label: 'Abonnements', icon: CreditCard },
   { to: '/admin-dashboard/transactions', label: 'Transactions', icon: Receipt },
   { to: '/admin-dashboard/audit-logs', label: 'Journal d’audit', icon: History },

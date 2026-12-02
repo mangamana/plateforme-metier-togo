@@ -99,6 +99,7 @@ class ProfessionalProfile(UUIDPrimaryKeyModel, TimeStampedModel):
 
     # Coordonnées publiques (facultatives, distinctes des coordonnées privées du compte)
     phone_number_public = models.CharField("téléphone affiché", max_length=16, blank=True, validators=[validate_e164])
+    whatsapp_number = models.CharField("numéro WhatsApp affiché", max_length=16, blank=True, validators=[validate_e164])
     email_public = models.EmailField("e-mail affiché", blank=True)
     website = models.URLField("site web", blank=True)
 

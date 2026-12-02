@@ -68,6 +68,16 @@ class ConversationSerializer(serializers.ModelSerializer):
         return self.context["request"].user
 
     def get_request(self, obj) -> dict:
+        if obj.post_id:
+            hidden = obj.post.suspended_by_admin
+            return {
+                "kind": "post",
+                "id": str(obj.post_id),
+                "title": obj.post.title,
+                "status": "SUSPENDED" if hidden else "PUBLISHED",
+                "status_label": "Masquée" if hidden else "Publiée",
+                "is_mine": obj.post.profile.user_id == self._user().pk,
+            }
         if obj.property_id:
             return {
                 "kind": "property",

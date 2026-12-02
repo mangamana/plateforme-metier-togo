@@ -24,7 +24,7 @@ describe('Session', () => {
 
   it('n’appelle pas le serveur pour un visiteur sans session', () => {
     fakeApi({})
-    renderApp('/')
+    renderApp('/services')
     expect(requests.filter((r) => r.url !== '/public-settings/')).toHaveLength(0) // le bandeau public est indépendant du formulaire
     expect(screen.getByRole('link', { name: 'Créer mon compte' })).toBeInTheDocument()
   })

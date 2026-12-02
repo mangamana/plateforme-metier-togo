@@ -12,6 +12,8 @@ import { TextSizeButton } from './TextSize'
 
 const mainLinks = [
   { to: paths.home, label: 'Accueil', end: true },
+  { to: paths.services, label: 'Services' },
+  { to: paths.publish, label: 'Publier' },
   { to: paths.explore, label: 'Trouver un artisan' },
   { to: paths.trainings, label: 'Apprendre' },
   { to: paths.jobs, label: 'Chercher du travail' },

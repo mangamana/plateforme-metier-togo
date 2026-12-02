@@ -1,10 +1,10 @@
-import { screen, within } from '@testing-library/react'
+﻿import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/renderApp'
 
 describe("Page d'accueil", () => {
   it('demande simplement ce que l’on veut faire, avec de grandes tuiles', () => {
-    renderApp('/')
+    renderApp('/services')
     expect(screen.getByRole('heading', { level: 1, name: 'Bienvenue sur Artimets' })).toBeInTheDocument()
     expect(screen.getByText('Que voulez-vous faire aujourd’hui ?')).toBeInTheDocument()
     const links: Record<string, string> = {
@@ -20,13 +20,13 @@ describe("Page d'accueil", () => {
   })
 
   it('propose une aide en mots simples et le réglage de la taille du texte', () => {
-    renderApp('/')
+    renderApp('/services')
     expect(screen.getByRole('link', { name: /Besoin d’aide/ })).toHaveAttribute('href', '/aide')
     expect(screen.getByRole('button', { name: /Taille du texte/ })).toBeInTheDocument()
   })
 
   it('affiche les huit catégories clairement marquées comme démonstration', () => {
-    renderApp('/')
+    renderApp('/services')
     const section = screen.getByRole('region', { name: 'Des métiers dans tous les secteurs' })
     expect(within(section).getByText('Données de démonstration')).toBeInTheDocument()
     for (const name of [
@@ -44,7 +44,7 @@ describe("Page d'accueil", () => {
   })
 
   it('présente les trois avantages et invite les professionnels', () => {
-    renderApp('/')
+    renderApp('/services')
     for (const title of ['Trouver un professionnel', 'Apprendre un métier', 'Trouver une opportunité']) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     }
@@ -55,7 +55,7 @@ describe("Page d'accueil", () => {
   })
 
   it("n'affiche aucune coordonnée de contact inventée", () => {
-    renderApp('/')
+    renderApp('/services')
     expect(screen.getByText('Les coordonnées de contact seront publiées prochainement.')).toBeInTheDocument()
     expect(document.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull()
   })

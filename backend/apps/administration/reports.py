@@ -13,6 +13,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.exceptions import Conflict
 from apps.domestic.models import DomesticOffer
+from apps.feed.models import PostComment
 from apps.housing.models import Property
 from apps.jobs.models import Opportunity
 from apps.marketplace.models import Listing
@@ -51,9 +52,14 @@ def _visible_target(user, target_type: str, target_id: str):
             obj = Property.objects.filter(pk=target_id, status="PUBLISHED").first()
         elif target_type == "domestic_offer":
             obj = DomesticOffer.objects.filter(pk=target_id, status="PUBLISHED").first()
+        elif target_type == "post_comment":
+            obj = PostComment.objects.filter(pk=target_id, is_hidden=False).first()
         elif target_type == "portfolio_item":
             obj = PortfolioItem.objects.filter(
-                pk=target_id, visibility_status="PUBLIC", profile__visibility_status="PUBLISHED"
+                pk=target_id,
+                visibility_status="PUBLIC",
+                suspended_by_admin=False,
+                profile__visibility_status="PUBLISHED",
             ).first()
         else:
             raise ValidationError({"target_type": ["Type de contenu non signalable ici."]})
@@ -67,6 +73,10 @@ def _visible_target(user, target_type: str, target_id: str):
 def submit(user, target_type: str, target_id: str, category: str, description: str = "") -> ContentReport:
     obj = _visible_target(user, target_type, str(target_id))
     if target_type in ("opportunity", "listing", "property", "domestic_offer") and obj.owner_id == user.pk:
+        raise ValidationError({"target_id": ["Vous ne pouvez pas signaler votre propre contenu."]})
+    if target_type == "portfolio_item" and obj.profile.user_id == user.pk:
+        raise ValidationError({"target_id": ["Vous ne pouvez pas signaler votre propre contenu."]})
+    if target_type == "post_comment" and obj.author_id == user.pk:
         raise ValidationError({"target_id": ["Vous ne pouvez pas signaler votre propre contenu."]})
     priority = "HIGH" if category in HIGH_CATEGORIES else "NORMAL"
     try:

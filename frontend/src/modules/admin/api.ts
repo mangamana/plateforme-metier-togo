@@ -20,7 +20,7 @@ import type {
   VerificationItem,
 } from '../../types/admin'
 
-export type AdminKind = 'trainings' | 'jobs' | 'missions' | 'marketplace' | 'housing' | 'domestic'
+export type AdminKind = 'trainings' | 'jobs' | 'missions' | 'marketplace' | 'housing' | 'domestic' | 'posts'
 
 const get = <R>(url: string, params?: Params) =>
   apiClient.get<R>(`/admin${url}`, { params: params ? cleanParams(params) : undefined }).then((r) => r.data)

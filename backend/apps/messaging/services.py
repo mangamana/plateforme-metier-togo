@@ -270,11 +270,36 @@ def start_property_conversation(user, prop) -> tuple[Conversation, bool]:
     return conversation, True
 
 
+def start_post_conversation(user, post) -> tuple[Conversation, bool]:
+    """Conversation entre un visiteur et l'artisan, à propos d'une publication visible du fil."""
+    other = post.profile.user
+    if other.pk == user.pk:
+        raise PermissionDenied("Vous ne pouvez pas vous écrire à vous-même.", code="own_post")
+    if is_blocked_between(user, other):
+        raise PermissionDenied(BLOCKED_MESSAGE, code="user_blocked")
+    key = participant_key(user, other)
+    existing = Conversation.objects.filter(post=post, participant_key=key).first()
+    if existing:
+        return existing, False
+    try:
+        with transaction.atomic():
+            conversation = Conversation.objects.create(post=post, participant_key=key)
+            ConversationParticipant.objects.bulk_create(
+                [
+                    ConversationParticipant(conversation=conversation, user=user),
+                    ConversationParticipant(conversation=conversation, user=other),
+                ]
+            )
+    except IntegrityError:
+        return Conversation.objects.get(post=post, participant_key=key), False
+    return conversation, True
+
+
 def get_conversation(user, conversation_id) -> Conversation:
     """Conversation dont l'utilisateur est participant ; sinon 404 (pas de fuite d'existence)."""
     return get_object_or_404(
         Conversation.objects.select_related(
-            "request", "job_application__opportunity", "listing", "property"
+            "request", "job_application__opportunity", "listing", "property", "post__profile"
         ).prefetch_related("participants__user"),
         pk=conversation_id,
         participants__user=user,
